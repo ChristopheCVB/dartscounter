@@ -18,7 +18,7 @@ jobs:
     runs-on: self-hosted
     steps:
       - name: Deploy
-        uses: christophecvb/coolify-deploy-action@v4.0.0
+        uses: christophecvb/coolify-deploy-action@v5.0.0
         with:
           token: ${{ secrets.COOLIFY_API_TOKEN }}
           domain: ${{ vars.COOLIFY_DOMAIN }}
