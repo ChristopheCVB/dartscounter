@@ -9,22 +9,23 @@ const content = { subject: 'Verify your DartsCounter email', html: '<p>Verify</p
 beforeEach(() => {
   vi.stubGlobal('useRuntimeConfig', () => ({ resend: { apiKey: 're_test', from: 'DartsCounter <hello@example.test>' } }))
   vi.stubGlobal('renderEmailComponent', render)
-  render.mockReset().mockResolvedValueOnce({ subject: content.subject, html: content.html }).mockResolvedValueOnce({ subject: content.subject, html: content.text })
+  render.mockReset().mockResolvedValue(content)
   send.mockReset().mockResolvedValue({ data: { id: 'email-1' }, error: null })
 })
 
 describe('local email rendering and delivery', () => {
   it('renders HTML and plain text with the template subject', async () => {
     expect(await renderEmail('email-verification', props)).toEqual(content)
-    expect(render.mock.calls).toEqual([['email-verification', props], ['email-verification', props, { plainText: true }]])
+    expect(render.mock.calls).toEqual([['email-verification', props, { plainText: true }]])
   })
 
-  it('supports a plain-text string from the renderer', async () => {
-    render.mockReset().mockResolvedValueOnce({ subject: content.subject, html: content.html }).mockResolvedValueOnce(content.text)
-    expect(await renderEmail('email-verification', props)).toEqual(content)
+  it('does not deliver an email without a plain-text result', async () => {
+    render.mockResolvedValue({ subject: content.subject, html: content.html })
+    await expect(sendAuthEmail('alex@example.test', 'email-verification', props)).rejects.toThrow('missing its plain text')
+    expect(send).not.toHaveBeenCalled()
   })
 
-  it.each(['<p>No subject</p>', { subject: '', html: '<p>No subject</p>' }])('does not deliver an email without a subject: %s', async result => {
+  it.each([{ html: '<p>No subject</p>' }, { subject: '', html: '<p>No subject</p>' }])('does not deliver an email without a subject: %s', async result => {
     render.mockReset().mockResolvedValue(result)
     await expect(sendAuthEmail('alex@example.test', 'email-verification', props)).rejects.toThrow('missing its subject')
     expect(send).not.toHaveBeenCalled()

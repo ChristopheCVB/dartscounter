@@ -2,15 +2,10 @@ import { Resend } from 'resend'
 import type { EmailProps } from '../../shared/types/email'
 
 export async function renderEmail<Name extends keyof EmailProps>(name: Name, props: EmailProps[NoInfer<Name>]) {
-  const htmlResult = await renderEmailComponent(name, props)
-  const textResult = await renderEmailComponent(name, props, { plainText: true })
-  const subject = typeof htmlResult === 'string' ? undefined : htmlResult.subject
+  const { subject, html, text } = await renderEmailComponent(name, props, { plainText: true })
   if (!subject) throw new Error(`Email template "${name}" is missing its subject`)
-  return {
-    subject,
-    html: typeof htmlResult === 'string' ? htmlResult : htmlResult.html,
-    text: typeof textResult === 'string' ? textResult : textResult.html
-  }
+  if (text === undefined) throw new Error(`Email template "${name}" is missing its plain text`)
+  return { subject, html, text }
 }
 
 export async function sendAuthEmail<Name extends keyof EmailProps>(to: string, name: Name, props: EmailProps[NoInfer<Name>]) {
