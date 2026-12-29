@@ -43,7 +43,7 @@
     "nuxt-email-renderer": "4.2.2",
     "pg": "^8.23.1",
     "pinia": "^4.1.1",
-    "resend": "^6.50.1",
+    "resend": "^6.51.0",
     "tailwindcss": "^4.3.5",
     "zod": "^4.6.7"
   },
